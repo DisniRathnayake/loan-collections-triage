@@ -32,4 +32,4 @@ The code and documentation were drafted with AI assistance (Claude). I set up th
 - [Unauthenticated call rejected](docs/evidence/unauthenticated-403.png)
 - [Bedrock normal, blocked and failure cases](docs/evidence/bedrock-three-cases.png)
 - [Output guardrail](docs/evidence/guardrail-output.png)
-- [Endpoint deleted](docs/evidence/endpoint-deleted.png)
+- [Endpoint deleted](docs/evidence/endpoint-deleted.jpeg)
