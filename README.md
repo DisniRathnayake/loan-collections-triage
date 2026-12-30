@@ -15,6 +15,19 @@ See [architecture](docs/architecture.md), [technical note](docs/technical_note.m
     MODEL_ID=google.gemma-3-12b-it python3 app/assist.py unsafe
     MODEL_ID=invalid.model python3 app/assist.py normal   # dependency failure
 
+## One-time setup
+    BUCKET=loan-triage-$(aws sts get-caller-identity --query Account --output text)
+    aws s3 mb s3://$BUCKET --region ap-south-1
+    python3 src/generate_data.py
+    aws s3 cp data/loans.csv s3://$BUCKET/data/loans.csv
+
+    cat > trust.json <<'EOF'
+    {"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"Service":"sagemaker.amazonaws.com"},"Action":"sts:AssumeRole"}]}
+    EOF
+    aws iam create-role --role-name loan-triage-sagemaker --assume-role-policy-document file://trust.json
+    aws iam attach-role-policy --role-name loan-triage-sagemaker --policy-arn arn:aws:iam::aws:policy/AmazonSageMakerFullAccess
+    aws iam put-role-policy --role-name loan-triage-sagemaker --policy-name bucket-access --policy-document "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"s3:GetObject\",\"s3:PutObject\",\"s3:ListBucket\"],\"Resource\":[\"arn:aws:s3:::$BUCKET\",\"arn:aws:s3:::$BUCKET/*\"]}]}"
+
 Prerequisites: S3 bucket `loan-triage-ACCOUNT_ID` containing `data/loans.csv`; IAM role `loan-triage-sagemaker` with SageMaker and bucket access; `bash setup_github_role.sh` and repository variable `AWS_ROLE_ARN`.
 
 Clean up: run the "Deploy model" workflow with action=delete.
