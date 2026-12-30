@@ -1,0 +1,32 @@
+name: Deploy model
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        type: choice
+        options: [deploy, delete]
+        default: deploy
+      version:
+        description: Model version (blank = latest approved)
+        default: ""
+permissions:
+  id-token: write
+  contents: read
+concurrency: deploy-loan-triage
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ap-south-1
+      - run: pip install boto3 pytest
+      - run: python -m pytest -q
+      - env:
+          ACTION: ${{ inputs.action }}
+          VERSION: ${{ inputs.version }}
+        run: python deploy.py "$ACTION" --version "$VERSION"
+      - if: inputs.action == 'deploy'
+        run: python invoke.py
